@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carousel with API Data</title>
+  <style>
+    body {
+      margin: 0; padding: 0;
+      display: flex; flex-direction: column; 
+      justify-content: center; align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff9966, #ff5e62);
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .carousel {
+      position: relative;
+      width: 90%;
+      max-width: 600px;
+      height: 350px;
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      margin-top: 30px;
+    }
+    .carousel img {
+      width: 100%; height: 100%;
+      display: none;
+      border-radius: 15px;
+      object-fit: cover;
+    }
+    .carousel img.active { display: block; animation: fade 1s; }
+    @keyframes fade { from { opacity: 0.5; } to { opacity: 1; } }
+    .btn {
+      position: absolute;
+      top: 50%; transform: translateY(-50%);
+      background: rgba(0,0,0,0.6);
+      color: #fff; border: none;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 20px;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .btn:hover { background: rgba(0,0,0,0.8); }
+    #prev { left: 15px; }
+    #next { right: 15px; }
+
+    .api-section {
+      margin-top: 40px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .api-section h2 { margin-bottom: 15px; }
+    #joke {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+    .fetch-btn {
+      background: #ff5e62;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    .fetch-btn:hover { background: #e14d52; }
+
+    @media (max-width: 600px) {
+      .carousel { height: 220px; }
+      .btn { font-size: 16px; padding: 8px 12px; }
+      #joke { font-size: 16px; }
+      .api-section { margin: 1rem;}
+    }
+  </style>
+</head>
+<body>
+  <div class="carousel">
+    <img src="https://picsum.photos/id/1018/800/350" class="active">
+    <img src="https://picsum.photos/id/1025/800/350">
+    <img src="https://picsum.photos/id/1035/800/350">
+    <button class="btn" id="prev">&#10094;</button>
+    <button class="btn" id="next">&#10095;</button>
+  </div>
+
+  <div class="api-section">
+    <h2>Random Joke Generate</h2>
+    <p id="joke">Click below to load a joke!</p>
+    <button class="fetch-btn" onclick="fetchJoke()">Get New Joke</button>
+  </div>
+
+  <script>
+    const images = document.querySelectorAll(".carousel img");
+    let index = 0;
+
+    function showImage(n) {
+      images.forEach((img, i) => img.classList.toggle("active", i === n));
+    }
+
+    document.getElementById("prev").onclick = () => {
+      index = (index - 1 + images.length) % images.length;
+      showImage(index);
+    };
+    document.getElementById("next").onclick = () => {
+      index = (index + 1) % images.length;
+      showImage(index);
+    };
+
+    setInterval(() => {
+      index = (index + 1) % images.length;
+      showImage(index);
+    }, 4000);
+
+    async function fetchJoke() {
+      const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+      const data = await res.json();
+      document.getElementById("joke").innerText = `${data.setup} 😂 ${data.punchline}`;
+    }
+  </script>
+</body>
+</html>
